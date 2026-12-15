@@ -27,6 +27,7 @@
   details.unit td { border-top:1px solid var(--line); padding:.2rem .4rem; vertical-align:top; }
   [lang=hi] { font-size:1.1em; cursor:pointer; }
   details.ans { display:inline; border:0; margin:0; padding:0; background:none; }
+  ol.talk { padding-left:1.4rem; } ol.talk li { margin:.2rem 0; } ol.talk summary { color:var(--fg) !important; cursor:pointer; } .cue { color:var(--muted); }
   details.ans > summary { display:inline; font-weight:400; color:var(--muted); }
   .row.done label { color:var(--muted); text-decoration:line-through; }
   #next { font-weight:600; }
@@ -52,6 +53,7 @@
   <p class="btns">
     <button id="export">Export progress</button>
     <label>Import progress <input id="import" type="file" accept="application/json" hidden></label>
+    <label>Load dialogues <input id="dialogues" type="file" accept="application/json" hidden></label>
   </p>
 
   <h2 id="script">Devanagari script</h2>
@@ -105,19 +107,28 @@ const items = LEVELS.flatMap(l => [
 
 const esc = x => String(x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 let NOTES = {};
+const DKEY = 'hindi-companion-dialogues';  // private dialogues: loaded from a local file, kept only in this browser
+let DIALOGUES = JSON.parse(localStorage.getItem(DKEY) || '{}');
 const openNotes = new Set();  // keep unit notes open across re-renders
 fetch('notes.json').then(r => r.ok ? r.json() : {}).then(n => { NOTES = n; render(); }).catch(() => {});
 
 function notesEl(id, n) {
-  const list = (title, xs) => xs.length ? `<p><b>${title}</b></p><ul>${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const words = (title, xs, extra = w => '') => xs && xs.length ? (title ? `<p><b>${title}</b></p>` : '')
+    + `<table>${xs.map(w => `<tr><td lang="hi">${esc(w.hi)}</td><td>${esc(w.roman)}</td><td>${esc(w.en || w.note || '')}</td></tr>`).join('')}</table>` : '';
+  const talk = (title, xs) => xs && xs.length ? `<p><b>${title}</b> Read the romanized line, say what it means, then tap it to check.</p><ol class="talk">${xs.map(t =>
+      `<li>${t.cue ? `<i class="cue">${esc(t.cue)}</i><br>` : ''}<details class="ans"><summary>${t.who && t.who !== '?' ? `<i>${esc(t.who)}:</i> ` : ''}${esc(t.roman)}</summary><span lang="hi">${esc(t.hi)}</span> · ${esc(t.en)}</details></li>`).join('')}</ol>` : '';
+  const dl = DIALOGUES[id] || {};
+  const list = (title, xs) => xs && xs.length ? `<p><b>${title}</b></p><ul>${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   const d = document.createElement('details');
   d.className = 'unit';
   d.open = openNotes.has(id);
   d.ontoggle = () => d.open ? openNotes.add(id) : openNotes.delete(id);
   d.innerHTML = `<summary>${esc(n.theme)}</summary><p>${esc(n.summary)}</p>`
-    + (n.new.length ? `<table>${n.new.map(w => `<tr><td lang="hi">${esc(w.hi)}</td><td>${esc(w.roman)}</td><td>${esc(w.en)}</td></tr>`).join('')}</table>` : '')
-    + list('Grammar', n.grammar) + list('Culture', n.culture)
-    + (n.selftest.length ? `<p><b>Self-test.</b> Say each one aloud, then check. If you get them all, you can skip this unit.</p><ul>${n.selftest.map(t =>
+    + talk('Opening conversation.', dl.opening)
+    + words('', n.new) + words('New letters and marks', n.letters) + words('Examples', n.examples)
+    + list('Grammar', n.grammar) + list('Culture', n.culture) + list('Tips', n.tips)
+    + talk('Closing conversation.', dl.closing)
+    + (n.selftest && n.selftest.length ? `<p><b>Self-test.</b> Say each one aloud, then check. If you get them all, you can skip this unit.</p><ul>${n.selftest.map(t =>
         `<li>${esc(t.en)} <details class="ans"><summary>answer</summary><span lang="hi">${esc(t.hi)}</span> (${esc(t.roman)})</details></li>`).join('')}</ul>` : '');
   return d;
 }
@@ -164,6 +175,14 @@ document.getElementById('import').onchange = async e => {
     // merge, so importing a notes file keeps the units you already ticked
     state = {done: {...state.done, ...s.done}, notes: {...state.notes, ...s.notes}}; save(); render();
   } catch (err) { document.getElementById('count').textContent = 'Import failed: ' + err.message; }
+};
+document.getElementById('dialogues').onchange = async e => {
+  try {
+    const d = JSON.parse(await e.target.files[0].text());
+    if (!d || typeof d !== 'object' || !Object.values(d).every(u => u && Array.isArray(u.opening))) throw new Error('not a dialogues file');
+    DIALOGUES = d; localStorage.setItem(DKEY, JSON.stringify(d)); render();
+    document.getElementById('count').textContent = `Dialogues loaded for ${Object.keys(d).length} units`;
+  } catch (err) { document.getElementById('count').textContent = 'Load failed: ' + err.message; }
 };
 render();
 
