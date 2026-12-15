@@ -20,6 +20,14 @@
   .row { display:flex; gap:.5rem; align-items:center; padding:.3rem 0; border-top:1px solid var(--line); }
   .row label { min-width:6.5rem; white-space:nowrap; }
   .row textarea { flex:1; min-width:0; field-sizing:content; resize:vertical; font:inherit; font-size:.9rem; padding:.3rem .4rem; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--fg); }
+  .row { flex-wrap:wrap; }
+  details.unit { flex-basis:100%; margin:.1rem 0 .4rem; padding:.3rem .6rem; font-size:.92rem; }
+  details.unit > summary { font-weight:500; color:var(--accent); }
+  details.unit table { border-collapse:collapse; width:100%; margin:.4rem 0; }
+  details.unit td { border-top:1px solid var(--line); padding:.2rem .4rem; vertical-align:top; }
+  [lang=hi] { font-size:1.1em; cursor:pointer; }
+  details.ans { display:inline; border:0; margin:0; padding:0; background:none; }
+  details.ans > summary { display:inline; font-weight:400; color:var(--muted); }
   .row.done label { color:var(--muted); text-decoration:line-through; }
   #next { font-weight:600; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(4.2rem, 1fr)); gap:.4rem; }
@@ -34,7 +42,7 @@
 <body>
 <main>
   <h1>Hindi Companion</h1>
-  <p class="muted">A study companion for the Pimsleur Hindi course (Levels 1–2) and for free Hindi resources. It holds no course material: bring your own copy of the course.</p>
+  <p class="muted">A study companion for the Pimsleur Hindi course (Levels 1–2) and for free Hindi resources. Each unit has study notes: a summary, the new words, and a self-test so you can skip what you already know. Tap a Hindi word to hear it. The audio is not here: bring your own copy of the course.</p>
   <nav><a href="#tracker">Tracker</a><a href="#script">Script</a><a href="#resources">Resources</a></nav>
 
   <h2 id="tracker">Course tracker</h2>
@@ -95,6 +103,25 @@ const items = LEVELS.flatMap(l => [
   ...Array.from({length: READINGS}, (_, i) => ({id: `L${l}R${pad(i + 1)}`, label: `Reading ${i + 1}`, level: l})),
 ]);
 
+const esc = x => String(x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+let NOTES = {};
+const openNotes = new Set();  // keep unit notes open across re-renders
+fetch('notes.json').then(r => r.ok ? r.json() : {}).then(n => { NOTES = n; render(); }).catch(() => {});
+
+function notesEl(id, n) {
+  const list = (title, xs) => xs.length ? `<p><b>${title}</b></p><ul>${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const d = document.createElement('details');
+  d.className = 'unit';
+  d.open = openNotes.has(id);
+  d.ontoggle = () => d.open ? openNotes.add(id) : openNotes.delete(id);
+  d.innerHTML = `<summary>${esc(n.theme)}</summary><p>${esc(n.summary)}</p>`
+    + (n.new.length ? `<table>${n.new.map(w => `<tr><td lang="hi">${esc(w.hi)}</td><td>${esc(w.roman)}</td><td>${esc(w.en)}</td></tr>`).join('')}</table>` : '')
+    + list('Grammar', n.grammar) + list('Culture', n.culture)
+    + (n.selftest.length ? `<p><b>Self-test.</b> Say each one aloud, then check. If you get them all, you can skip this unit.</p><ul>${n.selftest.map(t =>
+        `<li>${esc(t.en)} <details class="ans"><summary>answer</summary><span lang="hi">${esc(t.hi)}</span> (${esc(t.roman)})</details></li>`).join('')}</ul>` : '');
+  return d;
+}
+
 function render() {
   const box = document.getElementById('levels');
   box.innerHTML = '';
@@ -113,6 +140,7 @@ function render() {
       note.value = state.notes[it.id] || '';
       cb.onchange = () => { state.done[it.id] = cb.checked; save(); render(); };
       note.onchange = () => { state.notes[it.id] = note.value; save(); };
+      if (NOTES[it.id]) row.append(notesEl(it.id, NOTES[it.id]));
       d.append(row);
     }
     box.append(d);
@@ -163,6 +191,7 @@ const cell = (letter, roman, extra = '') => {
   b.onclick = () => say(letter);
   return b;
 };
+document.addEventListener('click', e => { const t = e.target.closest('td[lang=hi], span[lang=hi]'); if (t) say(t.textContent); });
 document.getElementById('vowels').append(...VOWELS.map(([l, r, m]) => cell(l, r, m)));
 document.getElementById('consonants').append(...CONSONANTS.map(([l, r]) => cell(l, r)));
 </script>
