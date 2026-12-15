@@ -19,7 +19,7 @@
   summary { cursor:pointer; font-weight:600; }
   .row { display:flex; gap:.5rem; align-items:center; padding:.3rem 0; border-top:1px solid var(--line); }
   .row label { min-width:6.5rem; white-space:nowrap; }
-  .row input[type=text] { flex:1; min-width:0; padding:.3rem .4rem; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--fg); }
+  .row textarea { flex:1; min-width:0; field-sizing:content; resize:vertical; font:inherit; font-size:.9rem; padding:.3rem .4rem; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--fg); }
   .row.done label { color:var(--muted); text-decoration:line-through; }
   #next { font-weight:600; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(4.2rem, 1fr)); gap:.4rem; }
@@ -108,8 +108,8 @@ function render() {
       const row = document.createElement('div');
       row.className = 'row' + (state.done[it.id] ? ' done' : '');
       row.innerHTML = `<label><input type="checkbox" ${state.done[it.id] ? 'checked' : ''}> ${it.label}</label>
-        <input type="text" placeholder="notes" aria-label="${it.label} notes, level ${l}">`;
-      const [cb, note] = row.querySelectorAll('input');
+        <textarea rows="1" placeholder="notes" aria-label="${it.label} notes, level ${l}"></textarea>`;
+      const cb = row.querySelector('input'), note = row.querySelector('textarea');
       note.value = state.notes[it.id] || '';
       cb.onchange = () => { state.done[it.id] = cb.checked; save(); render(); };
       note.onchange = () => { state.notes[it.id] = note.value; save(); };
@@ -133,7 +133,8 @@ document.getElementById('import').onchange = async e => {
   try {
     const s = JSON.parse(await e.target.files[0].text());
     if (!s || typeof s.done !== 'object' || !s.done || typeof s.notes !== 'object' || !s.notes) throw new Error('not a progress file');
-    state = {done: s.done, notes: s.notes}; save(); render();
+    // merge, so importing a notes file keeps the units you already ticked
+    state = {done: {...state.done, ...s.done}, notes: {...state.notes, ...s.notes}}; save(); render();
   } catch (err) { document.getElementById('count').textContent = 'Import failed: ' + err.message; }
 };
 render();
