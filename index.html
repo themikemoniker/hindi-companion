@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hindi Companion</title>
+<style>
+  :root { --bg:#fbf8f3; --fg:#222; --muted:#6b6b6b; --card:#fff; --line:#e6e0d6; --accent:#c2410c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16140f; --fg:#eee; --muted:#a39e94; --card:#211e18; --line:#38332a; --accent:#fb923c; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:760px; margin:0 auto; padding:1rem; }
+  h1 { margin:.5rem 0 0; } h2 { margin-top:2.5rem; border-bottom:2px solid var(--accent); padding-bottom:.25rem; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  nav a { margin-right:1rem; color:var(--accent); }
+  details { background:var(--card); border:1px solid var(--line); border-radius:8px; margin:.75rem 0; padding:.5rem .75rem; }
+  summary { cursor:pointer; font-weight:600; }
+  .row { display:flex; gap:.5rem; align-items:center; padding:.3rem 0; border-top:1px solid var(--line); }
+  .row label { min-width:6.5rem; white-space:nowrap; }
+  .row input[type=text] { flex:1; min-width:0; padding:.3rem .4rem; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--fg); }
+  .row.done label { color:var(--muted); text-decoration:line-through; }
+  #next { font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(4.2rem, 1fr)); gap:.4rem; }
+  .grid button { background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:.4rem 0; cursor:pointer; }
+  .grid button b { display:block; font-size:1.6rem; font-weight:400; }
+  .grid button small { color:var(--muted); }
+  .grid button:active { border-color:var(--accent); }
+  ul.res li { margin:.5rem 0; }
+  .btns button, .btns label { font:inherit; padding:.3rem .7rem; margin-right:.5rem; border:1px solid var(--line); border-radius:4px; background:var(--card); color:var(--fg); cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hindi Companion</h1>
+  <p class="muted">A study companion for the Pimsleur Hindi course (Levels 1–2) and for free Hindi resources. It holds no course material: bring your own copy of the course.</p>
+  <nav><a href="#tracker">Tracker</a><a href="#script">Script</a><a href="#resources">Resources</a></nav>
+
+  <h2 id="tracker">Course tracker</h2>
+  <p>Next: <span id="next"></span> · <span id="count"></span></p>
+  <p class="muted">Do one unit a day. Repeat a unit if you get less than about 80% of the answers. Your progress and notes stay in this browser only.</p>
+  <div id="levels"></div>
+  <p class="btns">
+    <button id="export">Export progress</button>
+    <label>Import progress <input id="import" type="file" accept="application/json" hidden></label>
+  </p>
+
+  <h2 id="script">Devanagari script</h2>
+  <p class="muted">The reading lessons need the script. Tap a letter to hear it. <span id="novoice" hidden>(Your browser has no Hindi voice, so there is no sound.)</span></p>
+  <h3>Vowels (with the matra form after a consonant)</h3>
+  <div class="grid" id="vowels"></div>
+  <h3>Consonants</h3>
+  <div class="grid" id="consonants"></div>
+
+  <h2 id="resources">Free resources</h2>
+  <h3>Script</h3>
+  <ul class="res">
+    <li><a href="https://www.omniglot.com/writing/hindi.htm">Omniglot: Devanagari for Hindi</a>: one page with every letter. Use it before the Level 1 readings.</li>
+    <li><a href="https://en.wikibooks.org/wiki/Hindi">Wikibooks: Hindi</a>: alphabet lessons, with each letter in words.</li>
+    <li><a href="https://www.lexilogos.com/keyboard/hindi.htm">Lexilogos Hindi keyboard</a>: type Devanagari for your notes and for dictionary searches.</li>
+  </ul>
+  <h3>Listening and reading</h3>
+  <ul class="res">
+    <li><a href="https://storyweaver.org.in/en/stories?language=Hindi">StoryWeaver (Hindi)</a>: free graded picture books, many with read-along audio. Start level 1 books after about L1 U15.</li>
+    <li><a href="https://www.youtube.com/results?search_query=learn+hindi+comprehensible+input">YouTube: Hindi comprehensible input</a>: slow speech for learners. Good for days without a unit.</li>
+    <li><a href="https://www.bbc.com/hindi">BBC Hindi</a>: news. Use it after Level 2: read headlines, then short articles.</li>
+    <li><a href="https://hi.wikipedia.org/">Hindi Wikipedia</a>: read about topics that you already know in English.</li>
+  </ul>
+  <h3>Reference and drills</h3>
+  <ul class="res">
+    <li><a href="https://en.wiktionary.org/wiki/Category:Hindi_language">Wiktionary: Hindi</a>: meanings, gender of nouns, and inflection tables.</li>
+    <li><a href="https://dsal.uchicago.edu/dictionaries/mcgregor/">McGregor Hindi-English dictionary</a> (University of Chicago DSAL): the standard scholarly dictionary.</li>
+    <li><a href="https://www.rekhta.org/urdudictionary">Rekhta dictionary</a>: shows each word in Devanagari, Urdu and Roman script, with audio. Useful because spoken Hindi uses many Urdu words.</li>
+    <li><a href="https://en.wikibooks.org/wiki/Hindi/Grammar">Wikibooks: Hindi grammar</a>: look up a pattern that the audio uses but does not explain.</li>
+    <li><a href="https://ankiweb.net/shared/decks?search=hindi">AnkiWeb shared Hindi decks</a>: spaced-repetition flashcards. Add words from your notes here.</li>
+  </ul>
+  <h3>Courses</h3>
+  <ul class="res">
+    <li><a href="https://fsi-languages.yojik.eu/languages/FSI/fsi-hindi.html">FSI Hindi</a> (also at <a href="https://www.livelingua.com/fsi/hindi">Live Lingua</a>): a public-domain US government course with text and audio. It has many drills and is a good next step after Level 2.</li>
+    <li><a href="https://www.learning-hindi.com/">Learning-Hindi.com</a>: short free lessons on grammar and vocabulary.</li>
+    <li><a href="https://hindiurduflagship.org/resources/learning-teaching/">Hindi-Urdu Flagship (UT Austin)</a>: free university materials, with videos by topic.</li>
+    <li><a href="https://www.duolingo.com/course/hi/en/Learn-Hindi">Duolingo Hindi</a>: daily script and vocabulary practice in a few minutes.</li>
+  </ul>
+  <p class="muted">Code is MIT. Source: <a href="https://github.com/themikemoniker/hindi-companion">github.com/themikemoniker/hindi-companion</a>.</p>
+</main>
+<script>
+const KEY = 'hindi-companion-v1';
+const LEVELS = [1, 2], UNITS = 30, READINGS = 20;
+let state = JSON.parse(localStorage.getItem(KEY) || '{"done":{},"notes":{}}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const pad = n => String(n).padStart(2, '0');
+const items = LEVELS.flatMap(l => [
+  ...Array.from({length: UNITS}, (_, i) => ({id: `L${l}U${pad(i + 1)}`, label: `Unit ${i + 1}`, level: l})),
+  ...Array.from({length: READINGS}, (_, i) => ({id: `L${l}R${pad(i + 1)}`, label: `Reading ${i + 1}`, level: l})),
+]);
+
+function render() {
+  const box = document.getElementById('levels');
+  box.innerHTML = '';
+  for (const l of LEVELS) {
+    const mine = items.filter(it => it.level === l);
+    const done = mine.filter(it => state.done[it.id]).length;
+    const d = document.createElement('details');
+    d.open = done < mine.length;
+    d.innerHTML = `<summary>Level ${l} — ${done}/${mine.length}</summary>`;
+    for (const it of mine) {
+      const row = document.createElement('div');
+      row.className = 'row' + (state.done[it.id] ? ' done' : '');
+      row.innerHTML = `<label><input type="checkbox" ${state.done[it.id] ? 'checked' : ''}> ${it.label}</label>
+        <input type="text" placeholder="notes" aria-label="${it.label} notes, level ${l}">`;
+      const [cb, note] = row.querySelectorAll('input');
+      note.value = state.notes[it.id] || '';
+      cb.onchange = () => { state.done[it.id] = cb.checked; save(); render(); };
+      note.onchange = () => { state.notes[it.id] = note.value; save(); };
+      d.append(row);
+    }
+    box.append(d);
+  }
+  const units = items.filter(it => it.id.includes('U'));
+  const next = units.find(it => !state.done[it.id]);
+  document.getElementById('next').textContent = next ? `Level ${next.level}, ${next.label}` : 'all units done 🎉';
+  document.getElementById('count').textContent = `${Object.values(state.done).filter(Boolean).length}/${items.length} done`;
+}
+
+document.getElementById('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'}));
+  a.download = 'hindi-progress.json';
+  a.click();
+};
+document.getElementById('import').onchange = async e => {
+  try {
+    const s = JSON.parse(await e.target.files[0].text());
+    if (!s || typeof s.done !== 'object' || !s.done || typeof s.notes !== 'object' || !s.notes) throw new Error('not a progress file');
+    state = {done: s.done, notes: s.notes}; save(); render();
+  } catch (err) { document.getElementById('count').textContent = 'Import failed: ' + err.message; }
+};
+render();
+
+// Devanagari: [letter, romanization, matra]
+const VOWELS = [['अ','a',''],['आ','ā','का'],['इ','i','कि'],['ई','ī','की'],['उ','u','कु'],['ऊ','ū','कू'],['ऋ','ṛ','कृ'],
+  ['ए','e','के'],['ऐ','ai','कै'],['ओ','o','को'],['औ','au','कौ'],['अं','aṃ','कं'],['अः','aḥ','कः']];
+const CONSONANTS = 'क ka,ख kha,ग ga,घ gha,ङ ṅa,च ca,छ cha,ज ja,झ jha,ञ ña,ट ṭa,ठ ṭha,ड ḍa,ढ ḍha,ण ṇa,त ta,थ tha,द da,ध dha,न na,प pa,फ pha,ब ba,भ bha,म ma,य ya,र ra,ल la,व va,श śa,ष ṣa,स sa,ह ha,क्ष kṣa,त्र tra,ज्ञ jña,ड़ ṛa,ढ़ ṛha'
+  .split(',').map(s => s.split(' '));
+let voice = null;
+const pickVoice = () => {
+  voice = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith('hi')) || null;
+  document.getElementById('novoice').hidden = !!voice;
+};
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+else document.getElementById('novoice').hidden = false;
+const say = text => {
+  if (!voice) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice; u.lang = voice.lang; u.rate = 0.8;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+};
+const cell = (letter, roman, extra = '') => {
+  const b = document.createElement('button');
+  b.innerHTML = `<b>${letter}</b><small>${roman}${extra ? ' · ' + extra : ''}</small>`;
+  b.onclick = () => say(letter);
+  return b;
+};
+document.getElementById('vowels').append(...VOWELS.map(([l, r, m]) => cell(l, r, m)));
+document.getElementById('consonants').append(...CONSONANTS.map(([l, r]) => cell(l, r)));
+</script>
+</body>
+</html>
