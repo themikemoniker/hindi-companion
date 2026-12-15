@@ -33,7 +33,7 @@
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(4.2rem, 1fr)); gap:.4rem; }
   .grid button { background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:.4rem 0; cursor:pointer; }
   .grid button b { display:block; font-size:1.6rem; font-weight:400; }
-  .grid button small { color:var(--muted); }
+  .grid button small { color:var(--muted); display:block; }
   .grid button:active { border-color:var(--accent); }
   ul.res li { margin:.5rem 0; }
   .btns button, .btns label { font:inherit; padding:.3rem .7rem; margin-right:.5rem; border:1px solid var(--line); border-radius:4px; background:var(--card); color:var(--fg); cursor:pointer; }
@@ -172,6 +172,11 @@ const VOWELS = [['अ','a',''],['आ','ā','का'],['इ','i','कि'],['ई'
   ['ए','e','के'],['ऐ','ai','कै'],['ओ','o','को'],['औ','au','कौ'],['अं','aṃ','कं'],['अः','aḥ','कः']];
 const CONSONANTS = 'क ka,ख kha,ग ga,घ gha,ङ ṅa,च ca,छ cha,ज ja,झ jha,ञ ña,ट ṭa,ठ ṭha,ड ḍa,ढ ḍha,ण ṇa,त ta,थ tha,द da,ध dha,न na,प pa,फ pha,ब ba,भ bha,म ma,य ya,र ra,ल la,व va,श śa,ष ṣa,स sa,ह ha,क्ष kṣa,त्र tra,ज्ञ jña,ड़ ṛa,ढ़ ṛha'
   .split(',').map(s => s.split(' '));
+// Example word per letter: a lone letter comes out of the speech engine as a ~0.1 s click, so we say "letter, word".
+const EX = Object.fromEntries(('अ अनार,आ आम,इ इमली,ई ईख,उ उल्लू,ऊ ऊन,ऋ ऋषि,ए एक,ऐ ऐनक,ओ ओखली,औ औरत,अं अंगूर,अः दुःख,' +
+  'क कमल,ख खरगोश,ग गमला,घ घर,ङ पङ्खा,च चम्मच,छ छाता,ज जहाज़,झ झंडा,ञ पञ्जा,ट टमाटर,ठ ठंडा,ड डमरू,ढ ढोल,ण बाण,' +
+  'त तरबूज़,थ थाली,द दवात,ध धनुष,न नल,प पतंग,फ फल,ब बतख,भ भालू,म मछली,य यात्रा,र रथ,ल लड्डू,व वन,श शेर,ष षट्कोण,' +
+  'स सेब,ह हाथी,क्ष कक्षा,त्र त्रिशूल,ज्ञ ज्ञान,ड़ पेड़,ढ़ पढ़ना').split(',').map(s => s.split(' ')));
 let voice = null;
 const pickVoice = () => {
   voice = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith('hi')) || null;
@@ -187,8 +192,8 @@ const say = text => {
 };
 const cell = (letter, roman, extra = '') => {
   const b = document.createElement('button');
-  b.innerHTML = `<b>${letter}</b><small>${roman}${extra ? ' · ' + extra : ''}</small>`;
-  b.onclick = () => say(letter);
+  b.innerHTML = `<b>${letter}</b><small>${roman}${extra ? ' · ' + extra : ''}</small><small lang="hi">${EX[letter]}</small>`;
+  b.onclick = () => say(`${letter}, ${EX[letter]}`);
   return b;
 };
 document.addEventListener('click', e => { const t = e.target.closest('td[lang=hi], span[lang=hi]'); if (t) say(t.textContent); });
