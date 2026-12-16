@@ -198,7 +198,9 @@ const EX = Object.fromEntries(('अ अनार,आ आम,इ इमली,ई
   'स सेब,ह हाथी,क्ष कक्षा,त्र त्रिशूल,ज्ञ ज्ञान,ड़ पेड़,ढ़ पढ़ना').split(',').map(s => s.split(' ')));
 let voice = null;
 const pickVoice = () => {
-  voice = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith('hi')) || null;
+  // Chrome on macOS plays the same ~0.7 s blip for any text with the local Lekha voice, so prefer Google's.
+  const hi = speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-').startsWith('hi'));
+  voice = hi.find(v => v.name.startsWith('Google')) || hi[0] || null;
   document.getElementById('novoice').hidden = !!voice;
 };
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
